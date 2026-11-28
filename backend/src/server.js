@@ -54,7 +54,6 @@ await connectDB();
 
 if (!process.env.VERCEL) {
   const port = process.env.PORT || 5000;
-
   server.listen(port, () => {
     console.log(`EventPass API running on port ${port}`);
   });
