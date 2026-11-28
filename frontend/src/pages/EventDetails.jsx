@@ -16,11 +16,27 @@ export default function EventDetails() {
 
   useEffect(() => {
     api(`/events/${id}`).then(e => { setEvent(e); if (e.ticketCategories[0]) setCategory(e.ticketCategories[0]._id); }).catch(e => setError(e.message));
-    const socket = io(SOCKET_URL);
-    socket.emit("joinEvent", id);
-    socket.on("seatUpdate", data => setEvent(prev => prev ? ({...prev, ticketCategories:data.ticketCategories}) : prev));
-    return () => { socket.emit("leaveEvent", id); socket.disconnect(); };
-  }, [id]);
+    const socket = io(SOCKET_URL, {
+      transports: ["websocket"],
+      reconnection: true,
+      reconnectionAttempts: Infinity
+  });
+
+  const joinEvent = () => socket.emit("joinEvent", id);
+
+  socket.on("connect", joinEvent);
+
+  socket.on("seatUpdate", data =>
+    setEvent(prev =>
+      prev ? { ...prev, ticketCategories: data.ticketCategories } : prev
+    )
+  );
+
+  return () => {
+    socket.off("connect", joinEvent);
+    socket.off("seatUpdate");
+    socket.disconnect();
+  };
 
   async function book() {
     if (!user) return navigate("/login");
