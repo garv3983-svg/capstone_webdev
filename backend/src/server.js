@@ -60,4 +60,4 @@ if (!process.env.VERCEL) {
   });
 }
 
-export default server;
+export default app;
